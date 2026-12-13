@@ -1,0 +1,58 @@
+# Ritmo · Rastreador de hábitos
+
+Entrega dos laboratórios de histórias de usuário e esboços de tela, opção A (Flutter). Ritmo é um rastreador de hábitos diários com progresso semanal, perfil, cores por hábito e lembretes.
+
+## Abrir o projeto
+
+As [histórias de usuário estão em Markdown](habit_tracker_user_stories.md). Abra a [prancha](index.html) no navegador e selecione **Abrir protótipo** para testar uma rotina preenchida ou **Testar tela de entrada** para iniciar pelo acesso.
+
+Use **Entrar com conta de demonstração** ou informe usuário **demo** e senha **demo123**. Para testar uma rotina vazia, use **Criar uma conta** com dados fictícios. O cadastro é temporário e se encerra ao sair, conforme o laboratório Flutter. A conta de demonstração mantém os dados no navegador. Os avisos de horários são demonstrados com o protótipo aberto.
+
+## Histórias e planejamento
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [habit_tracker_user_stories.md](habit_tracker_user_stories.md) | Personas, histórias, critérios de aceitação, pontos e notas |
+| [issue_template.md](issue_template.md) | Modelo editável de história |
+| [product_backlog.md](product_backlog.md) | Histórias ordenadas por prioridade e agrupadas por funcionalidade |
+| [quadro.md](quadro.md) | Triagem das 23 histórias dos exercícios 2 a 8, situação e etiquetas |
+| [Tarefas no GitHub](https://github.com/leonardonadson/habit_tracker/issues) | Histórias dos exercícios 2 a 8 |
+
+## Evidências para o questionário
+
+| Pergunta | Arquivo |
+| --- | --- |
+| 1 · Notificações | [userstories-notifications-evidence.png](evidencias/userstories-notifications-evidence.png) |
+| 2 · Tela de detalhes | [userStories-detailScreen-evidence.png](evidencias/userStories-detailScreen-evidence.png) |
+| 3 · Tela inicial | [userStories-homeScreen-evidence.png](evidencias/userStories-homeScreen-evidence.png) |
+| 4 e 12 · Repositório público | [leonardonadson/habit_tracker](https://github.com/leonardonadson/habit_tracker) |
+| 5 · Esboços de tela | [figma-evidence.png](evidencias/figma-evidence.png) |
+| 6 · Tela de configurações | [userstories-settingscreen-evidence.png](evidencias/userstories-settingscreen-evidence.png) |
+| 7 · Menu de configurações | [userstories-menusettings-evidence.png](evidencias/userstories-menusettings-evidence.png) |
+| 8 · Arquivo de histórias | [habit_tracker_user_stories.md](habit_tracker_user_stories.md) |
+| 9 · API externa | [userStories-externalAPI-evidence.png](evidencias/userStories-externalAPI-evidence.png) |
+| 10 · Acesso e cadastro | [userstories-login-registration-evidence.png](evidencias/userstories-login-registration-evidence.png) |
+| 11 · Dados persistentes | [userStories-persistent-evidence.png](evidencias/userStories-persistent-evidence.png) |
+
+As capturas das histórias foram tiradas do Markdown para anexar ao questionário. Os nomes na tabela seguem o questionário. [figma-evidence1.png](evidencias/figma-evidence1.png) e [figma-evidence2.png](evidencias/figma-evidence2.png) seguem o agrupamento de telas do PDF.
+
+## Telas e fluxos
+
+| Tela | O que verificar |
+| --- | --- |
+| Entrada e cadastro | Alternar formulários, testar credenciais inválidas e cadastrar um perfil temporário |
+| Tela inicial | Conferir saudação, itens do dia, concluídos, guia e botão de adicionar |
+| Detalhe do hábito | Consultar a meta, marcar ou desmarcar hoje, editar e compartilhar |
+| Menu e confirmação de saída | Abrir as áreas de gestão e confirmar a saída |
+| Meu perfil e configurações | Editar nome, usuário, idade e país, salvar e trocar o tema |
+| Configurar hábitos | Adicionar, editar e remover um hábito e escolher cor |
+| Relatório semanal | Conferir as barras de segunda a domingo e o resumo de concluídos e pendentes |
+| Notificações | Ativar alertas, selecionar hábitos e ajustar horários de manhã, tarde e noite |
+| Dados locais | Conferir o que fica salvo após recarregar |
+| Consulta de países | Atualizar a lista de países e enviar a opção selecionada ao perfil |
+
+## Referências
+
+O nome **Ritmo** remete à repetição ao longo dos dias. A pesquisa na Play Store considerou dois exemplos de combinação entre rotinas, lembretes e progresso. [Loop Habit Tracker](https://play.google.com/store/apps/details?id=org.isoron.uhabits) · [HabitNow](https://play.google.com/store/apps/details?id=com.habitnow)
+
+A consulta de países usa a API v2 do Banco Mundial. Em caso de falha, a tela identifica a amostra de reserva e mantém a edição manual do campo. [Documentação do Banco Mundial](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries)
