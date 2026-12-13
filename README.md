@@ -19,6 +19,8 @@ Use **Novo hábito** ou **Configurar hábitos** no menu da conta para abrir o fo
 
 [Repositório para envio](https://github.com/leonardonadson/habit_tracker) · [Captura da tela inicial](evidencias/home-screen-evidence.png)
 
+[Validação do cadastro e perfil temporário](evidencias/signup_screen_evidence.png) · [Validação do login de demonstração](evidencias/login_screen_evidence.png)
+
 [Navegação de Hoje para detalhes](evidencias/evidence-detail-navigation.jpg) · [Tela de detalhes](evidencias/evidence-detail-screen.png) · [Configuração de hábitos](evidencias/evidence-habit-configuration.png)
 
 ## Abrir o protótipo web
