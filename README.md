@@ -1,8 +1,23 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário e esboços de tela, opção A (Flutter). Ritmo é um rastreador de hábitos diários com progresso semanal, perfil, cores por hábito e lembretes.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login e tela inicial da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
-## Abrir o projeto
+## Executar o aplicativo Flutter
+
+Com Flutter 3.50 ou mais recente, execute na raiz do repositório.
+
+```sh
+flutter pub get
+flutter run -d chrome
+```
+
+Entre com **testuser** e **password123**, as credenciais do laboratório, ou com **demo** e **demo123**. Crie um perfil com dados fictícios para abrir uma rotina vazia. O cadastro, os hábitos criados e as conclusões do aplicativo Flutter ficam na sessão atual.
+
+Na tela **Hoje**, use **Novo hábito**, toque no título para ver o detalhe e marque a caixa ou deslize o hábito para a direita para concluí-lo.
+
+[Repositório para envio](https://github.com/leonardonadson/habit_tracker) · [Captura da tela inicial](evidencias/home-screen-evidence.png)
+
+## Abrir o protótipo web
 
 As [histórias de usuário estão em Markdown](habit_tracker_user_stories.md). Abra a [prancha](index.html) no navegador e selecione **Abrir protótipo** para testar uma rotina preenchida ou **Testar tela de entrada** para iniciar pelo acesso.
 

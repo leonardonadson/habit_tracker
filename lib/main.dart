@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'habit_tracker_screen.dart';
 import 'login_screen.dart';
 import 'profile.dart';
 import 'ritmo_theme.dart';
@@ -27,13 +28,9 @@ class _RitmoAppState extends State<RitmoApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ritmoTheme(),
       home: profile != null
-          ? AccessPage(
-              title: 'Olá, ${profile.firstName}!',
-              description: 'Sua sessão está aberta.',
-              form: FilledButton(
-                onPressed: () => setState(() => _profile = null),
-                child: const Text('Sair da conta'),
-              ),
+          ? HabitTrackerScreen(
+              profile: profile,
+              onSignOut: () => setState(() => _profile = null),
             )
           : LoginScreen(
               onAuthenticated: (profile) => setState(() => _profile = profile),

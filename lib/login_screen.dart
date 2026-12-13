@@ -80,7 +80,6 @@ class _LoginScreenState extends State<LoginScreen> {
             TextFormField(
               controller: _username,
               textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.username],
               autocorrect: false,
               decoration: const InputDecoration(labelText: 'Usuário'),
               validator: requiredField,
@@ -92,7 +91,6 @@ class _LoginScreenState extends State<LoginScreen> {
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
-              autofillHints: const [AutofillHints.password],
               decoration: const InputDecoration(labelText: 'Senha'),
               validator: requiredField,
               onChanged: _clearError,
