@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'add_habit_screen.dart';
+import 'habit.dart';
+import 'habit_detail_screen.dart';
 import 'profile.dart';
 import 'ritmo_theme.dart';
 
@@ -20,7 +23,7 @@ class HabitTrackerScreen extends StatefulWidget {
 }
 
 class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
-  final _habits = <_Habit>[];
+  final _habits = <Habit>[];
   final _completions = <DateTime, Set<int>>{};
   DateTime _today = DateUtils.dateOnly(DateTime.now());
   Timer? _midnight;
@@ -31,9 +34,24 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     super.initState();
     if (widget.profile.isDemo) {
       _habits.addAll([
-        _Habit(_nextId++, 'Ler 10 páginas'),
-        _Habit(_nextId++, 'Caminhar por 20 minutos'),
-        _Habit(_nextId++, 'Beber um copo de água'),
+        Habit(
+          id: _nextId++,
+          title: 'Ler 10 páginas',
+          description: 'Reserve alguns minutos para ler, no horário que funcionar para você.',
+          color: const Color(0xff7850ba),
+        ),
+        Habit(
+          id: _nextId++,
+          title: 'Caminhar por 20 minutos',
+          description: 'Faça uma caminhada em um ritmo confortável.',
+          color: const Color(0xff23805e),
+        ),
+        Habit(
+          id: _nextId++,
+          title: 'Beber um copo de água',
+          description: 'Lembre-se de beber um copo de água ao acordar.',
+          color: ritmoBlue,
+        ),
       ]);
       _completions[_today] = {_habits.last.id};
     }
@@ -56,7 +74,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     });
   }
 
-  void _mark(_Habit habit, bool completed) {
+  void _mark(Habit habit, bool completed) {
     setState(() {
       _today = DateUtils.dateOnly(DateTime.now());
       final done = _completions.putIfAbsent(_today, () => {});
@@ -68,75 +86,44 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     });
   }
 
-  Future<void> _addHabit() async {
-    final formKey = GlobalKey<FormState>();
-    final title = await showDialog<String>(
-      context: context,
-      builder: (context) {
-        void save() {
-          if (formKey.currentState!.validate()) formKey.currentState!.save();
-        }
-
-        return AlertDialog(
-          title: const Text('Novo hábito'),
-          content: Form(
-            key: formKey,
-            child: TextFormField(
-              autofocus: true,
-              maxLength: 70,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Nome do hábito'),
-              validator: requiredField,
-              onSaved: (value) => Navigator.of(context).pop(value!.trim()),
-              onFieldSubmitted: (_) => save(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(onPressed: save, child: const Text('Adicionar')),
-          ],
-        );
-      },
-    );
-    if (mounted && title != null) {
-      setState(() => _habits.add(_Habit(_nextId++, title)));
-    }
-  }
-
-  void _openDetail(_Habit habit, bool completed) {
+  // As duas rotas trabalham sobre a mesma lista mantida em Hoje.
+  void _openConfiguration() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Detalhe do hábito')),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    const RitmoWordmark(),
-                    const SizedBox(height: 16),
-                    Text(
-                      habit.title,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(completed ? 'Concluído hoje' : 'Pendente hoje'),
-                  ],
-                ),
+        builder: (context) => AddHabitScreen(
+          habits: _habits,
+          onAdd: (title, description, color) => setState(() {
+            _habits.add(
+              Habit(
+                id: _nextId++,
+                title: title,
+                description: description,
+                color: color,
               ),
-            ),
-          ),
+            );
+          }),
+          onRemove: (habit) => setState(() {
+            _habits.remove(habit);
+            for (final done in _completions.values) {
+              done.remove(habit.id);
+            }
+          }),
         ),
       ),
     );
   }
 
-  Widget _habitRow(_Habit habit, bool completed) {
+  Future<void> _openDetail(Habit habit, bool completed) async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) =>
+            HabitDetailScreen(habit: habit, completed: completed),
+      ),
+    );
+    if (mounted && result != null) _mark(habit, result);
+  }
+
+  Widget _habitRow(Habit habit, bool completed) {
     final tile = ListTile(
       leading: Checkbox(
         value: completed,
@@ -145,7 +132,13 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
             : 'Concluir ${habit.title}',
         onChanged: (value) => _mark(habit, value ?? false),
       ),
-      title: Text(habit.title),
+      title: Row(
+        children: [
+          Icon(Icons.circle, color: habit.color, size: 10),
+          const SizedBox(width: 8),
+          Expanded(child: Text(habit.title)),
+        ],
+      ),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => _openDetail(habit, completed),
     );
@@ -176,7 +169,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
 
   List<Widget> _section(
     String title,
-    List<_Habit> items,
+    List<Habit> items,
     String empty,
     bool done,
   ) {
@@ -219,11 +212,21 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
           PopupMenuButton<String>(
             tooltip: 'Conta',
             icon: const Icon(Icons.account_circle_outlined),
-            onSelected: (_) => widget.onSignOut(),
+            onSelected: (option) {
+              if (option == 'configurar') {
+                _openConfiguration();
+              } else {
+                widget.onSignOut();
+              }
+            },
             itemBuilder: (context) => [
               PopupMenuItem<String>(
                 enabled: false,
                 child: Text('@${widget.profile.username}'),
+              ),
+              const PopupMenuItem<String>(
+                value: 'configurar',
+                child: Text('Configurar hábitos'),
               ),
               const PopupMenuItem<String>(
                 value: 'sair',
@@ -300,17 +303,10 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addHabit,
+        onPressed: _openConfiguration,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Novo hábito'),
       ),
     );
   }
-}
-
-class _Habit {
-  const _Habit(this.id, this.title);
-
-  final int id;
-  final String title;
 }
