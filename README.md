@@ -1,6 +1,6 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial e detalhes da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes e persistência da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
 ## Executar o aplicativo Flutter
 
@@ -11,7 +11,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-Entre com **testuser** e **password123**, as credenciais do laboratório, ou com **demo** e **demo123**. Crie um perfil com dados fictícios para abrir uma rotina vazia. O cadastro, os hábitos criados e as conclusões do aplicativo Flutter ficam na sessão atual.
+Entre com **testuser** e **password123**, as credenciais do laboratório, ou com **demo** e **demo123**. Também é possível cadastrar um perfil fictício, escolher hábitos iniciais e entrar depois com o usuário e a senha que você cadastrou.
 
 Na tela **Hoje**, toque no título de um hábito para ver a descrição, a frequência e a situação do dia. Use **Voltar para Hoje** para retornar à lista ou registre a conclusão pelo próprio detalhe. Na lista, também é possível marcar a caixa ou deslizar um hábito pendente para a direita.
 
@@ -22,6 +22,14 @@ Use **Novo hábito** ou **Configurar hábitos** no menu da conta para abrir o fo
 [Validação do cadastro e perfil temporário](evidencias/signup_screen_evidence.png) · [Validação do login de demonstração](evidencias/login_screen_evidence.png)
 
 [Navegação de Hoje para detalhes](evidencias/evidence-detail-navigation.jpg) · [Tela de detalhes](evidencias/evidence-detail-screen.png) · [Configuração de hábitos](evidencias/evidence-habit-configuration.png)
+
+## Verificar a persistência
+
+O aplicativo Flutter usa `SharedPreferences` para guardar o perfil, a sessão e a rotina de cada conta no dispositivo. A rotina inclui títulos, descrições, cores e conclusões por data local. Ao sair, a sessão é encerrada e a rotina fica disponível para o próximo login.
+
+Adicione um hábito com uma cor, marque-o como concluído e recarregue a página. Confira a cor e a conclusão em **Hoje**. No Chrome, abra **Application → Local storage** e procure pelas chaves `ritmo.account`, `ritmo.routine` e `ritmo.session`.
+
+[Código da persistência](lib/ritmo_storage.dart) · [Armazenamento local](evidencias/evidence-persistence.png) · [Tela integrada à persistência](evidencias/evidence-integrateScreen-persistence.png)
 
 ## Abrir o protótipo web
 

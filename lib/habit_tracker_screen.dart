@@ -6,56 +6,90 @@ import 'add_habit_screen.dart';
 import 'habit.dart';
 import 'habit_detail_screen.dart';
 import 'profile.dart';
+import 'ritmo_storage.dart';
 import 'ritmo_theme.dart';
 
 class HabitTrackerScreen extends StatefulWidget {
   const HabitTrackerScreen({
     super.key,
     required this.profile,
+    required this.storage,
     required this.onSignOut,
   });
 
   final Profile profile;
-  final VoidCallback onSignOut;
+  final RitmoStorage storage;
+  final Future<void> Function() onSignOut;
 
   @override
   State<HabitTrackerScreen> createState() => _HabitTrackerScreenState();
 }
 
 class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
-  final _habits = <Habit>[];
-  final _completions = <DateTime, Set<int>>{};
+  Routine? _routine;
+  bool _loadFailed = false;
+  bool _leaving = false;
   DateTime _today = DateUtils.dateOnly(DateTime.now());
   Timer? _midnight;
   var _nextId = 0;
 
+  List<Habit> get _habits => _routine!.habits;
+  Map<String, Set<int>> get _completions => _routine!.completions;
+
   @override
   void initState() {
     super.initState();
-    if (widget.profile.isDemo) {
-      _habits.addAll([
-        Habit(
-          id: _nextId++,
-          title: 'Ler 10 páginas',
-          description: 'Reserve alguns minutos para ler, no horário que funcionar para você.',
-          color: const Color(0xff7850ba),
-        ),
-        Habit(
-          id: _nextId++,
-          title: 'Caminhar por 20 minutos',
-          description: 'Faça uma caminhada em um ritmo confortável.',
-          color: const Color(0xff23805e),
-        ),
-        Habit(
-          id: _nextId++,
-          title: 'Beber um copo de água',
-          description: 'Lembre-se de beber um copo de água ao acordar.',
-          color: ritmoBlue,
-        ),
-      ]);
-      _completions[_today] = {_habits.last.id};
-    }
+    _load();
     _scheduleNewDay();
+  }
+
+  Future<void> _load() async {
+    try {
+      final routine = await widget.storage.loadRoutine(widget.profile);
+      if (!mounted) return;
+      for (final habit in routine.habits) {
+        if (habit.id >= _nextId) _nextId = habit.id + 1;
+      }
+      setState(() => _routine = routine);
+    } catch (_) {
+      if (mounted) setState(() => _loadFailed = true);
+    }
+  }
+
+  Future<void> _save() async {
+    try {
+      await widget.storage.saveRoutine(widget.profile.username, _routine!);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Não foi possível salvar a rotina.'),
+          action: SnackBarAction(label: 'Tentar novamente', onPressed: _save),
+        ),
+      );
+    }
+  }
+
+  Future<void> _leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    try {
+      final routine = _routine;
+      if (routine != null) {
+        await widget.storage.saveRoutine(widget.profile.username, routine);
+      }
+      await widget.onSignOut();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível sair. Tente novamente.'),
+          ),
+        );
+      }
+    } finally {
+      _leaving = false;
+    }
   }
 
   @override
@@ -64,7 +98,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     super.dispose();
   }
 
-  // As conclusões são reunidas pela data local durante a sessão.
+  // A virada do dia só muda o filtro de Hoje. O histórico permanece na rotina.
   void _scheduleNewDay() {
     final now = DateTime.now();
     final nextDay = DateTime(now.year, now.month, now.day + 1);
@@ -77,13 +111,15 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
   void _mark(Habit habit, bool completed) {
     setState(() {
       _today = DateUtils.dateOnly(DateTime.now());
-      final done = _completions.putIfAbsent(_today, () => {});
+      final day = localDay(_today);
       if (completed) {
-        done.add(habit.id);
+        _completions.putIfAbsent(day, () => {}).add(habit.id);
       } else {
-        done.remove(habit.id);
+        _completions[day]?.remove(habit.id);
+        if (_completions[day]?.isEmpty ?? false) _completions.remove(day);
       }
     });
+    _save();
   }
 
   // As duas rotas trabalham sobre a mesma lista mantida em Hoje.
@@ -92,22 +128,29 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
       MaterialPageRoute(
         builder: (context) => AddHabitScreen(
           habits: _habits,
-          onAdd: (title, description, color) => setState(() {
-            _habits.add(
-              Habit(
-                id: _nextId++,
-                title: title,
-                description: description,
-                color: color,
+          onAdd: (title, description, color) {
+            setState(
+              () => _habits.add(
+                Habit(
+                  id: _nextId++,
+                  title: title,
+                  description: description,
+                  color: color,
+                ),
               ),
             );
-          }),
-          onRemove: (habit) => setState(() {
-            _habits.remove(habit);
-            for (final done in _completions.values) {
-              done.remove(habit.id);
-            }
-          }),
+            _save();
+          },
+          onRemove: (habit) {
+            setState(() {
+              _habits.remove(habit);
+              _completions.removeWhere((_, done) {
+                done.remove(habit.id);
+                return done.isEmpty;
+              });
+            });
+            _save();
+          },
         ),
       ),
     );
@@ -192,8 +235,32 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_routine == null) {
+      return _loadFailed
+          ? AccessPage(
+              title: 'Não foi possível carregar a rotina',
+              description:
+                  'Verifique se o armazenamento local está disponível.',
+              form: Column(
+                children: [
+                  FilledButton(
+                    onPressed: () {
+                      setState(() => _loadFailed = false);
+                      _load();
+                    },
+                    child: const Text('Tentar novamente'),
+                  ),
+                  TextButton(
+                    onPressed: _leave,
+                    child: const Text('Sair da conta'),
+                  ),
+                ],
+              ),
+            )
+          : const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final typography = Theme.of(context).textTheme;
-    final checked = _completions[_today] ?? const <int>{};
+    final checked = _completions[localDay(_today)] ?? const <int>{};
     final pending = _habits
         .where((habit) => !checked.contains(habit.id))
         .toList();
@@ -216,7 +283,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
               if (option == 'configurar') {
                 _openConfiguration();
               } else {
-                widget.onSignOut();
+                _leave();
               }
             },
             itemBuilder: (context) => [

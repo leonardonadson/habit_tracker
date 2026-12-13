@@ -1,11 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'country_list.dart';
+import 'habit.dart';
 import 'profile.dart';
+import 'ritmo_storage.dart';
 import 'ritmo_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key, required this.onRegistered, this.onBack});
+  const RegisterScreen({
+    super.key,
+    required this.storage,
+    required this.onRegistered,
+    this.onBack,
+  });
 
+  final RitmoStorage storage;
   final ValueChanged<Profile> onRegistered;
   final VoidCallback? onBack;
 
@@ -19,6 +28,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _username = TextEditingController();
   final _age = TextEditingController();
   final _country = TextEditingController();
+  final _password = TextEditingController();
+  final _selection = <int>{};
+  bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -26,20 +39,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _username.dispose();
     _age.dispose();
     _country.dispose();
+    _password.dispose();
     super.dispose();
   }
 
-  // O perfil do laboratório vive durante a sessão e guarda só dados de perfil.
-  void _register() {
-    if (!_formKey.currentState!.validate()) return;
-    widget.onRegistered(
-      Profile(
-        name: _name.text.trim(),
-        username: _username.text.trim(),
-        age: int.parse(_age.text.trim()),
-        country: _country.text.trim(),
-      ),
+  Future<void> _register() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final profile = Profile(
+      name: _name.text.trim(),
+      username: _username.text.trim(),
+      age: int.parse(_age.text.trim()),
+      country: _country.text.trim(),
     );
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final registered = await widget.storage.register(
+        profile,
+        _password.text,
+        [
+          for (final habit in starterHabits)
+            if (_selection.contains(habit.id)) habit,
+        ],
+      );
+      if (!mounted) return;
+      if (registered) {
+        widget.onRegistered(profile);
+      } else {
+        setState(() => _error = 'Este usuário já está cadastrado.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Não foi possível salvar o cadastro.');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String? _validateAge(String? value) {
@@ -53,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return AccessPage(
       title: 'Criar uma conta',
-      description: 'Monte sua rotina com um perfil temporário.',
+      description: 'O perfil e os hábitos ficam salvos neste dispositivo.',
       form: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -87,11 +124,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _country,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'País'),
+              decoration: InputDecoration(
+                labelText: 'País',
+                suffixIcon: PopupMenuButton<String>(
+                  tooltip: 'Escolher país',
+                  onSelected: (country) => _country.text = country,
+                  itemBuilder: (context) => [
+                    for (final country in countries)
+                      PopupMenuItem(value: country, child: Text(country)),
+                  ],
+                ),
+              ),
               validator: requiredField,
             ),
             const SizedBox(height: 12),
             TextFormField(
+              controller: _password,
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
@@ -102,10 +150,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
               onFieldSubmitted: (_) => _register(),
             ),
             const SizedBox(height: 18),
-            FilledButton(onPressed: _register, child: const Text('Cadastrar')),
+            Text(
+              'Hábitos iniciais (opcional)',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final habit in starterHabits)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: Icon(Icons.circle, color: habit.color, size: 12),
+                title: Text(habit.title),
+                value: _selection.contains(habit.id),
+                onChanged: _saving
+                    ? null
+                    : (selected) => setState(() {
+                        if (selected == true) {
+                          _selection.add(habit.id);
+                        } else {
+                          _selection.remove(habit.id);
+                        }
+                      }),
+              ),
+            if (_error case final error?)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _saving ? null : _register,
+              child: Text(_saving ? 'Salvando…' : 'Cadastrar'),
+            ),
             if (widget.onBack != null)
               TextButton(
-                onPressed: widget.onBack,
+                onPressed: _saving ? null : widget.onBack,
                 child: const Text('Já tenho conta'),
               ),
           ],

@@ -14,4 +14,20 @@ class Profile {
   final bool isDemo;
 
   String get firstName => name.split(RegExp(r'\s+')).first;
+
+  factory Profile.fromJson(Map<String, dynamic> values) => Profile(
+    name: values['name'] as String,
+    username: values['username'] as String,
+    age: values['age'] as int,
+    country: values['country'] as String,
+    isDemo: values['isDemo'] as bool? ?? false,
+  );
+
+  Map<String, Object> toJson() => {
+    'name': name,
+    'username': username,
+    'age': age,
+    'country': country,
+    'isDemo': isDemo,
+  };
 }
