@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'country_list.dart';
+import 'country_picker.dart';
 import 'habit.dart';
 import 'profile.dart';
 import 'ritmo_storage.dart';
@@ -86,6 +86,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         : null;
   }
 
+  Future<void> _chooseCountry() async {
+    final country = await showDialog<String>(
+      context: context,
+      builder: (context) => const CountryPicker(),
+    );
+    if (mounted && country != null) _country.text = country;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AccessPage(
@@ -126,13 +134,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: 'País',
-                suffixIcon: PopupMenuButton<String>(
+                suffixIcon: IconButton(
                   tooltip: 'Escolher país',
-                  onSelected: (country) => _country.text = country,
-                  itemBuilder: (context) => [
-                    for (final country in countries)
-                      PopupMenuItem(value: country, child: Text(country)),
-                  ],
+                  icon: const Icon(Icons.arrow_drop_down),
+                  onPressed: _saving ? null : _chooseCountry,
                 ),
               ),
               validator: requiredField,

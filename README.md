@@ -1,6 +1,6 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes e persistência da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência e integração de API da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
 ## Executar o aplicativo Flutter
 
@@ -30,6 +30,14 @@ O aplicativo Flutter usa `SharedPreferences` para guardar o perfil, a sessão e 
 Adicione um hábito com uma cor, marque-o como concluído e recarregue a página. Confira a cor e a conclusão em **Hoje**. No Chrome, abra **Application → Local storage** e procure pelas chaves `ritmo.account`, `ritmo.routine` e `ritmo.session`.
 
 [Código da persistência](lib/ritmo_storage.dart) · [Armazenamento local](evidencias/evidence-persistence.png) · [Tela integrada à persistência](evidencias/evidence-integrateScreen-persistence.png)
+
+## Consultar países no cadastro
+
+Em **Criar uma conta**, abra a seta ao lado de **País**. O aplicativo consulta a API v2 do Banco Mundial e exibe nomes, siglas e capitais quando disponíveis. A busca aceita país, sigla ou capital. Tocar em um resultado preenche o campo **País** e preserva os demais campos do cadastro.
+
+Se o serviço estiver indisponível, o seletor identifica a lista local e permite tentar novamente. O campo **País** também aceita digitação manual. O Banco Mundial é uma das APIs sugeridas no laboratório de entrega e já serve à consulta no protótipo. [Documentação do Banco Mundial](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries)
+
+[Código da consulta GET](lib/country_list.dart) · [Captura do código](evidencias/evidence-fetch-apiData.png) · [Dados exibidos no cadastro](evidencias/evidence-api-ux.png)
 
 ## Abrir o protótipo web
 
