@@ -79,13 +79,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  String? _validateAge(String? value) {
-    final age = int.tryParse(value?.trim() ?? '');
-    return age == null || age < 1 || age > 120
-        ? 'Informe uma idade de 1 a 120.'
-        : null;
-  }
-
   Future<void> _chooseCountry() async {
     final country = await showDialog<String>(
       context: context,
@@ -125,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(labelText: 'Idade'),
-              validator: _validateAge,
+              validator: validateProfileAge,
             ),
             const SizedBox(height: 12),
             TextFormField(

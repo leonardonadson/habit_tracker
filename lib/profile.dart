@@ -31,3 +31,10 @@ class Profile {
     'isDemo': isDemo,
   };
 }
+
+String? validateProfileAge(String? value) {
+  final age = int.tryParse(value?.trim() ?? '');
+  return age == null || age < 1 || age > 120
+      ? 'Informe uma idade de 1 a 120.'
+      : null;
+}

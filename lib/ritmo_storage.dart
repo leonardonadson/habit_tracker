@@ -33,6 +33,13 @@ class Routine {
   };
 }
 
+class ReminderPreference {
+  const ReminderPreference({this.enabled = false, this.minuteOfDay = 19 * 60});
+
+  final bool enabled;
+  final int minuteOfDay;
+}
+
 class RitmoStorage {
   final _preferences = SharedPreferencesAsync();
   final _passwordDerivation = Pbkdf2(
@@ -47,6 +54,7 @@ class RitmoStorage {
 
   String _accountKey(String username) => 'ritmo.account.${_id(username)}';
   String _routineKey(String username) => 'ritmo.routine.${_id(username)}';
+  String _reminderKey(String username) => 'ritmo.reminder.${_id(username)}';
   String _id(String username) =>
       Uri.encodeComponent(username.trim().toLowerCase());
 
@@ -127,6 +135,36 @@ class RitmoStorage {
   }
 
   Future<void> signOut() => _preferences.remove(_sessionKey);
+
+  Future<void> saveProfile(Profile profile) async {
+    final key = _accountKey(profile.username);
+    final account = await _read(key);
+    if (account == null) throw StateError('Perfil indisponível.');
+    await _preferences.setString(
+      key,
+      jsonEncode({...account, ...profile.toJson()}),
+    );
+  }
+
+  Future<ReminderPreference> loadReminder(String username) async {
+    final saved = await _read(_reminderKey(username));
+    return saved == null
+        ? const ReminderPreference()
+        : ReminderPreference(
+            enabled: saved['enabled'] as bool,
+            minuteOfDay: saved['minuteOfDay'] as int,
+          );
+  }
+
+  Future<void> saveReminder(String username, ReminderPreference preference) {
+    return _preferences.setString(
+      _reminderKey(username),
+      jsonEncode({
+        'enabled': preference.enabled,
+        'minuteOfDay': preference.minuteOfDay,
+      }),
+    );
+  }
 
   Future<Routine> loadRoutine(Profile profile) async {
     await _lastRoutineWrite;

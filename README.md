@@ -1,6 +1,6 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência e integração de API da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência, integração de API e menu de configurações da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
 ## Executar o aplicativo Flutter
 
@@ -15,7 +15,7 @@ Entre com **testuser** e **password123**, as credenciais do laboratório, ou com
 
 Na tela **Hoje**, toque no título de um hábito para ver a descrição, a frequência e a situação do dia. Use **Voltar para Hoje** para retornar à lista ou registre a conclusão pelo próprio detalhe. Na lista, também é possível marcar a caixa ou deslizar um hábito pendente para a direita.
 
-Use **Novo hábito** ou **Configurar hábitos** no menu da conta para abrir o formulário. Informe o nome, escolha uma cor e, se quiser, adicione uma descrição. A lista de hábitos cadastrados permite excluir itens pendentes ou concluídos.
+Use **Novo hábito** ou **Configurar hábitos** no menu lateral para abrir o formulário. Informe o nome, escolha uma cor e, se quiser, adicione uma descrição. A lista de hábitos cadastrados permite excluir itens pendentes ou concluídos.
 
 [Repositório para envio](https://github.com/leonardonadson/habit_tracker) · [Captura da tela inicial](evidencias/home-screen-evidence.png)
 
@@ -38,6 +38,14 @@ Em **Criar uma conta**, abra a seta ao lado de **País**. O aplicativo consulta 
 Se o serviço estiver indisponível, o seletor identifica a lista local e permite tentar novamente. O campo **País** também aceita digitação manual. O Banco Mundial é uma das APIs sugeridas no laboratório de entrega e já serve à consulta no protótipo. [Documentação do Banco Mundial](https://datahelpdesk.worldbank.org/knowledgebase/articles/898590-country-api-queries)
 
 [Código da consulta GET](lib/country_list.dart) · [Captura do código](evidencias/evidence-fetch-apiData.png) · [Dados exibidos no cadastro](evidencias/evidence-api-ux.png)
+
+## Usar o menu de configurações
+
+Abra o ícone de menu em **Hoje** para ver a saudação da conta e acessar **Configurar hábitos**, **Informações pessoais**, **Relatórios**, **Notificações** e **Sair da conta**. O perfil permite mudar nome, idade e país. O relatório reúne as conclusões da semana. A tela de notificações guarda a preferência de lembrete e o horário no dispositivo.
+
+Escolha **Sair da conta** e confirme para voltar à tela de entrada. Ao entrar novamente, a rotina e as preferências da conta continuam disponíveis.
+
+[Código do menu](lib/settings_drawer.dart) · [Captura do menu](evidencias/evidence-menu.png)
 
 ## Abrir o protótipo web
 

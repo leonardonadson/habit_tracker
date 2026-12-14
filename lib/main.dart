@@ -68,6 +68,7 @@ class _RitmoAppState extends State<RitmoApp> {
         ? HabitTrackerScreen(
             profile: profile,
             storage: _storage,
+            onProfileChanged: (profile) => setState(() => _profile = profile),
             onSignOut: _signOut,
           )
         : LoginScreen(

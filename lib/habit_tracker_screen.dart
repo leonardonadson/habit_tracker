@@ -8,17 +8,21 @@ import 'habit_detail_screen.dart';
 import 'profile.dart';
 import 'ritmo_storage.dart';
 import 'ritmo_theme.dart';
+import 'settings_drawer.dart';
+import 'settings_screens.dart';
 
 class HabitTrackerScreen extends StatefulWidget {
   const HabitTrackerScreen({
     super.key,
     required this.profile,
     required this.storage,
+    required this.onProfileChanged,
     required this.onSignOut,
   });
 
   final Profile profile;
   final RitmoStorage storage;
+  final ValueChanged<Profile> onProfileChanged;
   final Future<void> Function() onSignOut;
 
   @override
@@ -90,6 +94,42 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     } finally {
       _leaving = false;
     }
+  }
+
+  Future<void> _confirmSignOut() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sair da conta?'),
+        content: const Text(
+          'Você poderá entrar novamente para acessar sua rotina.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Sair'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) await _leave();
+  }
+
+  Future<void> _openProfile() async {
+    final profile = await Navigator.of(context).push<Profile>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ProfileSettings(profile: widget.profile, storage: widget.storage),
+      ),
+    );
+    if (!mounted || profile == null) return;
+    widget.onProfileChanged(profile);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Perfil atualizado.')));
   }
 
   @override
@@ -272,38 +312,27 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
 
     // O painel reúne a saudação, o progresso e as duas listas do dia.
     return Scaffold(
-      appBar: AppBar(
-        title: const RitmoWordmark(),
-        centerTitle: false,
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Conta',
-            icon: const Icon(Icons.account_circle_outlined),
-            onSelected: (option) {
-              if (option == 'configurar') {
-                _openConfiguration();
-              } else {
-                _leave();
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem<String>(
-                enabled: false,
-                child: Text('@${widget.profile.username}'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'configurar',
-                child: Text('Configurar hábitos'),
-              ),
-              const PopupMenuItem<String>(
-                value: 'sair',
-                child: Text('Sair da conta'),
-              ),
-            ],
+      drawer: SettingsDrawer(
+        profile: widget.profile,
+        openHabits: _openConfiguration,
+        openProfile: _openProfile,
+        openReports: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) =>
+                WeeklyReport(today: _today, completions: _completions),
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
+        openNotifications: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => NotificationSettings(
+              username: widget.profile.username,
+              storage: widget.storage,
+            ),
+          ),
+        ),
+        signOut: _confirmSignOut,
       ),
+      appBar: AppBar(title: const RitmoWordmark(), centerTitle: false),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
