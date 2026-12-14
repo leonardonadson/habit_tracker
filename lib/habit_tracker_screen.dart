@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'add_habit_screen.dart';
 import 'habit.dart';
 import 'habit_detail_screen.dart';
+import 'personal_info_screen.dart';
 import 'profile.dart';
+import 'reports_screen.dart';
 import 'ritmo_storage.dart';
 import 'ritmo_theme.dart';
 import 'settings_drawer.dart';
@@ -62,7 +64,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
 
   Future<void> _save() async {
     try {
-      await widget.storage.saveRoutine(widget.profile.username, _routine!);
+      await widget.storage.saveRoutine(widget.profile.storageId, _routine!);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +82,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
     try {
       final routine = _routine;
       if (routine != null) {
-        await widget.storage.saveRoutine(widget.profile.username, routine);
+        await widget.storage.saveRoutine(widget.profile.storageId, routine);
       }
       await widget.onSignOut();
     } catch (_) {
@@ -122,8 +124,10 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
   Future<void> _openProfile() async {
     final profile = await Navigator.of(context).push<Profile>(
       MaterialPageRoute(
-        builder: (_) =>
-            ProfileSettings(profile: widget.profile, storage: widget.storage),
+        builder: (_) => PersonalInfoScreen(
+          profile: widget.profile,
+          storage: widget.storage,
+        ),
       ),
     );
     if (!mounted || profile == null) return;
@@ -318,14 +322,13 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
         openProfile: _openProfile,
         openReports: () => Navigator.of(context).push<void>(
           MaterialPageRoute(
-            builder: (_) =>
-                WeeklyReport(today: _today, completions: _completions),
+            builder: (_) => ReportsScreen(today: _today, routine: _routine!),
           ),
         ),
         openNotifications: () => Navigator.of(context).push<void>(
           MaterialPageRoute(
             builder: (_) => NotificationSettings(
-              username: widget.profile.username,
+              accountId: widget.profile.storageId,
               storage: widget.storage,
             ),
           ),

@@ -1,6 +1,6 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência, integração de API e menu de configurações da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência, integração de API, menu e tela de configurações da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
 ## Executar o aplicativo Flutter
 
@@ -41,11 +41,19 @@ Se o serviço estiver indisponível, o seletor identifica a lista local e permit
 
 ## Usar o menu de configurações
 
-Abra o ícone de menu em **Hoje** para ver a saudação da conta e acessar **Configurar hábitos**, **Informações pessoais**, **Relatórios**, **Notificações** e **Sair da conta**. O perfil permite mudar nome, idade e país. O relatório reúne as conclusões da semana. A tela de notificações guarda a preferência de lembrete e o horário no dispositivo.
+Abra o ícone de menu em **Hoje** para ver a saudação da conta e acessar **Configurar hábitos**, **Informações pessoais**, **Relatórios**, **Notificações** e **Sair da conta**. A tela de notificações guarda a preferência de lembrete e o horário no dispositivo.
 
 Escolha **Sair da conta** e confirme para voltar à tela de entrada. Ao entrar novamente, a rotina e as preferências da conta continuam disponíveis.
 
 [Código do menu](lib/settings_drawer.dart) · [Captura do menu](evidencias/evidence-menu.png)
+
+## Editar o perfil e consultar relatórios
+
+Em **Informações pessoais**, edite nome, usuário, idade e país. O seletor de países consulta o Banco Mundial e o controle de idade permite ajustar o valor sem digitar. Salve o perfil e volte a **Hoje** para conferir a saudação. Trocar o usuário de entrada mantém a rotina, as conclusões e as preferências da conta.
+
+Em **Relatórios**, a tabela cruza os hábitos cadastrados com os registros reais de segunda a domingo. Deslize a tabela na horizontal em telas estreitas.
+
+[Código da tela de perfil](lib/personal_info_screen.dart) · [Código do relatório](lib/reports_screen.dart) · [Captura da tela de configurações](evidencias/evidence-settings-screen.png)
 
 ## Abrir o protótipo web
 

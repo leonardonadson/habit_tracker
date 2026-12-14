@@ -65,8 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ],
       );
       if (!mounted) return;
-      if (registered) {
-        widget.onRegistered(profile);
+      if (registered != null) {
+        widget.onRegistered(registered);
       } else {
         setState(() => _error = 'Este usuário já está cadastrado.');
       }
