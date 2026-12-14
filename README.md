@@ -69,6 +69,10 @@ As [histórias de usuário estão em Markdown](habit_tracker_user_stories.md). A
 
 Use **Entrar com conta de demonstração** ou informe usuário **demo** e senha **demo123**. Para testar uma rotina vazia, use **Criar uma conta** com dados fictícios. O cadastro é temporário e se encerra ao sair, conforme o laboratório Flutter. A conta de demonstração mantém os dados no navegador. Os avisos de horários são demonstrados com o protótipo aberto.
 
+## Preparação para publicação
+
+A ficha do Ritmo reúne as descrições da loja, o ícone, as capturas e o vídeo. O mesmo documento descreve como gerar os pacotes Android e iOS. [Ficha da loja e preparação dos pacotes](publicacao/README.md)
+
 ## Histórias e planejamento
 
 | Arquivo | Conteúdo |
