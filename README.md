@@ -49,6 +49,8 @@ Em **Notificações**, ative os lembretes, selecione os hábitos e escolha até 
 
 No Android, o sistema agenda os avisos locais e pode ajustar a entrega para economizar bateria. No Chrome para desktop, autorize as notificações do site e mantenha a aba aberta para receber os avisos agendados.
 
+Capturas do laboratório no Chrome. [Configuração dos lembretes](evidencias/evidence-notifications-settings.png) · [Envio da notificação de teste](evidencias/evidence-notifications-test.png)
+
 Escolha **Sair da conta** e confirme para voltar à tela de entrada. Ao entrar novamente, a rotina e as preferências da conta continuam disponíveis.
 
 [Código do menu](lib/settings_drawer.dart) · [Captura do menu](evidencias/evidence-menu.png)
