@@ -7,6 +7,7 @@ import 'habit.dart';
 import 'habit_detail_screen.dart';
 import 'personal_info_screen.dart';
 import 'profile.dart';
+import 'reminders.dart';
 import 'reports_screen.dart';
 import 'ritmo_storage.dart';
 import 'ritmo_theme.dart';
@@ -38,6 +39,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
   DateTime _today = DateUtils.dateOnly(DateTime.now());
   Timer? _midnight;
   var _nextId = 0;
+  late final _reminders = Reminders(widget.storage);
 
   List<Habit> get _habits => _routine!.habits;
   Map<String, Set<int>> get _completions => _routine!.completions;
@@ -57,8 +59,20 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
         if (habit.id >= _nextId) _nextId = habit.id + 1;
       }
       setState(() => _routine = routine);
+      await _restoreReminders();
     } catch (_) {
       if (mounted) setState(() => _loadFailed = true);
+    }
+  }
+
+  Future<void> _restoreReminders() async {
+    try {
+      await _reminders.restore(widget.profile.storageId, List.of(_habits));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Revise os lembretes em Notificações.')),
+      );
     }
   }
 
@@ -84,7 +98,13 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
       if (routine != null) {
         await widget.storage.saveRoutine(widget.profile.storageId, routine);
       }
-      await widget.onSignOut();
+      await _reminders.stop();
+      try {
+        await widget.onSignOut();
+      } catch (_) {
+        if (_routine != null) await _restoreReminders();
+        rethrow;
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -194,6 +214,7 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
               });
             });
             _save();
+            _restoreReminders();
           },
         ),
       ),
@@ -329,7 +350,8 @@ class _HabitTrackerScreenState extends State<HabitTrackerScreen> {
           MaterialPageRoute(
             builder: (_) => NotificationSettings(
               accountId: widget.profile.storageId,
-              storage: widget.storage,
+              habits: List.of(_habits),
+              reminders: _reminders,
             ),
           ),
         ),

@@ -1,6 +1,6 @@
 # Ritmo · Rastreador de hábitos
 
-Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência, integração de API, menu e tela de configurações da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
+Entrega dos laboratórios de histórias de usuário, esboços, cadastro, login, tela inicial, detalhes, persistência, integração de API, configurações e notificações da opção A (Flutter). Ritmo é um rastreador de hábitos diários.
 
 ## Executar o aplicativo Flutter
 
@@ -41,7 +41,13 @@ Se o serviço estiver indisponível, o seletor identifica a lista local e permit
 
 ## Usar o menu de configurações
 
-Abra o ícone de menu em **Hoje** para ver a saudação da conta e acessar **Configurar hábitos**, **Informações pessoais**, **Relatórios**, **Notificações** e **Sair da conta**. A tela de notificações guarda a preferência de lembrete e o horário no dispositivo.
+Abra o ícone de menu em **Hoje** para ver a saudação da conta e acessar **Configurar hábitos**, **Informações pessoais**, **Relatórios**, **Notificações** e **Sair da conta**.
+
+## Testar notificações
+
+Em **Notificações**, ative os lembretes, selecione os hábitos e escolha até um horário por período do dia. Toque em **Salvar lembretes** e autorize as notificações quando o sistema pedir. Use **Enviar notificação de teste** para conferir a entrega. Desative os lembretes e salve para cancelar os horários cadastrados.
+
+No Android, o sistema agenda os avisos locais e pode ajustar a entrega para economizar bateria. No Chrome para desktop, autorize as notificações do site e mantenha a aba aberta para receber os avisos agendados.
 
 Escolha **Sair da conta** e confirme para voltar à tela de entrada. Ao entrar novamente, a rotina e as preferências da conta continuam disponíveis.
 

@@ -34,10 +34,15 @@ class Routine {
 }
 
 class ReminderPreference {
-  const ReminderPreference({this.enabled = false, this.minuteOfDay = 19 * 60});
+  const ReminderPreference({
+    this.enabled = false,
+    this.habitIds,
+    this.minutes = const [null, null, 19 * 60],
+  });
 
   final bool enabled;
-  final int minuteOfDay;
+  final Set<int>? habitIds;
+  final List<int?> minutes;
 }
 
 class RitmoStorage {
@@ -200,12 +205,20 @@ class RitmoStorage {
 
   Future<ReminderPreference> loadReminder(String id) async {
     final saved = await _read(_reminderKey(id));
-    return saved == null
-        ? const ReminderPreference()
-        : ReminderPreference(
-            enabled: saved['enabled'] as bool,
-            minuteOfDay: saved['minuteOfDay'] as int,
-          );
+    if (saved == null) return const ReminderPreference(habitIds: {});
+    final hours = saved['minutes'] as List<dynamic>?;
+    final previous = saved['minuteOfDay'] as int? ?? 19 * 60;
+    return ReminderPreference(
+      enabled: saved['enabled'] as bool,
+      habitIds: (saved['habitIds'] as List<dynamic>?)?.cast<int>().toSet(),
+      minutes:
+          hours?.cast<int?>() ??
+          [
+            previous < 12 * 60 ? previous : null,
+            previous >= 12 * 60 && previous < 18 * 60 ? previous : null,
+            previous >= 18 * 60 ? previous : null,
+          ],
+    );
   }
 
   Future<void> saveReminder(String id, ReminderPreference preference) {
@@ -213,7 +226,8 @@ class RitmoStorage {
       _reminderKey(id),
       jsonEncode({
         'enabled': preference.enabled,
-        'minuteOfDay': preference.minuteOfDay,
+        'habitIds': preference.habitIds?.toList(),
+        'minutes': preference.minutes,
       }),
     );
   }
