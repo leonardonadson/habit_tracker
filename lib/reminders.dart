@@ -1,5 +1,5 @@
 import 'habit.dart';
-import 'notifications_android.dart'
+import 'notifications_native.dart'
     if (dart.library.js_interop) 'notifications_web.dart';
 import 'ritmo_storage.dart';
 
